@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Voice Detector</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f8;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    margin: 0;
+    padding: 20px;
+  }
+
+  .container {
+    background: #fff;
+    padding: 25px 35px;
+    border-radius: 12px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+    width: 100%;
+    max-width: 450px;
+  }
+
+  h2 {
+    text-align: center;
+    color: #333;
+  }
+
+  label {
+    font-weight: bold;
+    display: block;
+    margin-top: 15px;
+    margin-bottom: 5px;
+  }
+
+  select, input[type="file"] {
+    width: 100%;
+    padding: 8px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+  }
+
+  button {
+    width: 100%;
+    margin-top: 20px;
+    padding: 10px;
+    background: #4f46e5;
+    color: white;
+    font-weight: bold;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.3s ease;
+  }
+
+  button:hover {
+    background: #4338ca;
+  }
+
+  .result {
+    margin-top: 20px;
+    padding: 15px;
+    background: #eef2ff;
+    border-radius: 8px;
+    font-family: monospace;
+    white-space: pre-wrap;
+  }
+
+  .confidence-bar {
+    height: 15px;
+    background: #d1d5db;
+    border-radius: 8px;
+    margin-top: 8px;
+    overflow: hidden;
+  }
+
+  .confidence-fill {
+    height: 100%;
+    background: #4f46e5;
+    width: 0%;
+    transition: width 0.5s ease;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h2>AI Voice Detector</h2>
+
+  <form id="voiceForm">
+    <label>Language</label>
+    <select name="language" required>
+      <option value="Tamil">Tamil</option>
+      <option value="English">English</option>
+      <option value="Hindi">Hindi</option>
+      <option value="Malayalam">Malayalam</option>
+      <option value="Telugu">Telugu</option>
+    </select>
+
+    <label>Upload MP3</label>
+    <input type="file" name="audio" accept=".mp3" required />
+
+    <button type="submit">Detect Voice</button>
+  </form>
+
+  <div class="result" id="result" style="display:none;">
+    <strong>Classification:</strong> <span id="classification"></span><br>
+    <strong>Confidence:</strong> <span id="confidence"></span>
+    <div class="confidence-bar"><div class="confidence-fill" id="confidence-fill"></div></div>
+    <strong>Explanation:</strong> <span id="explanation"></span>
+  </div>
+</div>
+
+<script>
+  const form = document.getElementById('voiceForm');
+  const resultDiv = document.getElementById('result');
+  const classificationSpan = document.getElementById('classification');
+  const confidenceSpan = document.getElementById('confidence');
+  const confidenceFill = document.getElementById('confidence-fill');
+  const explanationSpan = document.getElementById('explanation');
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const formData = new FormData(form);
+
+    // show loading
+    classificationSpan.textContent = "Processing...";
+    confidenceSpan.textContent = "";
+    confidenceFill.style.width = "0%";
+    explanationSpan.textContent = "";
+    resultDiv.style.display = "block";
+
+    try {
+      const res = await fetch('http://127.0.0.1:8000/api/voice-upload', {
+        method: 'POST',
+        headers: {
+          'x-api-key': 'team_codeon' // replace with your API key
+        },
+        body: formData
+      });
+      const data = await res.json();
+
+      if(data.status === "success") {
+        classificationSpan.textContent = data.classification;
+        confidenceSpan.textContent = (data.confidenceScore * 100).toFixed(1) + "%";
+        confidenceFill.style.width = (data.confidenceScore * 100) + "%";
+        explanationSpan.textContent = data.explanation;
+      } else {
+        classificationSpan.textContent = "Error";
+        confidenceSpan.textContent = "";
+        explanationSpan.textContent = data.message;
+        confidenceFill.style.width = "0%";
+      }
+
+    } catch(err) {
+      classificationSpan.textContent = "Error";
+      confidenceSpan.textContent = "";
+      explanationSpan.textContent = err;
+      confidenceFill.style.width = "0%";
+    }
+  });
+</script>
+</body>
+</html>
