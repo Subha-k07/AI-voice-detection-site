@@ -1,167 +1,343 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI Voice Detector</title>
+<meta charset="UTF-8"/>
+<title>Sentinel – Cyber Voice Shield</title>
+
 <style>
-  body {
-    font-family: Arial, sans-serif;
-    background: #f4f6f8;
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-    min-height: 100vh;
-    margin: 0;
-    padding: 20px;
-  }
+body{
+  margin:0;
+  font-family:'Segoe UI',sans-serif;
+  background:#020307;
+  color:#e5e7ff;
+  overflow-x:hidden;
+}
 
-  .container {
-    background: #fff;
-    padding: 25px 35px;
-    border-radius: 12px;
-    box-shadow: 0 6px 20px rgba(0,0,0,0.1);
-    width: 100%;
-    max-width: 450px;
-  }
+/* GRID BACKGROUND */
+.cyber-grid{
+  position:fixed;
+  top:0;left:0;width:100%;height:100%;
+  background-image:
+   linear-gradient(rgba(99,102,241,0.08) 1px, transparent 1px),
+   linear-gradient(90deg, rgba(99,102,241,0.08) 1px, transparent 1px);
+  background-size:40px 40px;
+  z-index:-1;
+}
 
-  h2 {
-    text-align: center;
-    color: #333;
-  }
+/* NAV */
+nav{
+  position:fixed;top:0;width:100%;
+  background:rgba(2,3,10,0.85);
+  backdrop-filter:blur(14px);
+  padding:12px 20px;
+  z-index:100;
+  border-bottom:1px solid rgba(99,102,241,0.25);
+}
 
-  label {
-    font-weight: bold;
-    display: block;
-    margin-top: 15px;
-    margin-bottom: 5px;
-  }
+/* SECTIONS */
+section{
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  padding:70px 20px;
+}
 
-  select, input[type="file"] {
-    width: 100%;
-    padding: 8px;
-    border-radius: 6px;
-    border: 1px solid #ccc;
-  }
+/* HERO */
+.hero h1{
+  font-size:3.6rem;
+  letter-spacing:2px;
+  text-shadow:0 0 18px #6366f1;
+  background:linear-gradient(to right,#38bdf8,#818cf8,#38bdf8);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
 
-  button {
-    width: 100%;
-    margin-top: 20px;
-    padding: 10px;
-    background: #4f46e5;
-    color: white;
-    font-weight: bold;
-    border: none;
-    border-radius: 8px;
-    cursor: pointer;
-    transition: background 0.3s ease;
-  }
+.tag{
+  background:rgba(5,6,18,0.7);
+  padding:6px 14px;
+  border-radius:20px;
+  font-size:0.85rem;
+  border:1px solid rgba(99,102,241,0.3);
+}
 
-  button:hover {
-    background: #4338ca;
-  }
+/* DETECTION CARD */
+.card{
+  position:relative;
+  background:linear-gradient(160deg, rgba(10,14,28,0.95), rgba(6,9,18,0.98));
+  backdrop-filter:blur(20px);
+  padding:30px;
+  border-radius:18px;
+  max-width:640px;
+  width:100%;
 
-  .result {
-    margin-top: 20px;
-    padding: 15px;
-    background: #eef2ff;
-    border-radius: 8px;
-    font-family: monospace;
-    white-space: pre-wrap;
-  }
+  border:1px solid rgba(99,102,241,0.25);
+  box-shadow:0 0 40px rgba(99,102,241,0.12);
 
-  .confidence-bar {
-    height: 15px;
-    background: #d1d5db;
-    border-radius: 8px;
-    margin-top: 8px;
-    overflow: hidden;
-  }
+  z-index:10;
+}
 
-  .confidence-fill {
-    height: 100%;
-    background: #4f46e5;
-    width: 0%;
-    transition: width 0.5s ease;
-  }
+/* RUNNING OUTLINE */
+.card::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:18px;
+  padding:1.8px;
+
+  background:linear-gradient(90deg,#6366f1,#22c55e,#6366f1);
+
+  -webkit-mask:
+     linear-gradient(#000 0 0) content-box,
+     linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;
+  mask-composite:exclude;
+
+  opacity:0.25;
+}
+
+.card.active::before{
+  opacity:1;
+  animation:borderRun 3s linear infinite;
+}
+
+@keyframes borderRun{
+  0%{ background-position:0% 50% }
+  100%{ background-position:200% 50% }
+}
+
+/* INPUTS */
+select,input[type=file],button{
+  width:100%;
+  margin-top:10px;
+  padding:12px;
+  border-radius:12px;
+  border:1px solid rgba(99,102,241,0.3);
+  background:#04060f;
+  color:#fff;
+  position:relative;
+  z-index:20;
+}
+
+button{
+  background:linear-gradient(to right,#4f46e5,#6366f1);
+  font-weight:bold;
+  cursor:pointer;
+}
+
+/* RESULT BAR */
+.bar{height:10px;background:#0f172a;border-radius:10px;margin-top:10px;}
+.fill{height:100%;width:0%;background:#22c55e;border-radius:10px;transition:0.8s;}
+
+/* ANALYZING ANIMATION */
+#analyzeBox{display:none;text-align:center;margin-top:15px;}
+
+.wave{display:flex;gap:4px;justify-content:center;margin-top:10px;}
+.wave div{
+  width:6px;height:30px;
+  background:#6366f1;
+  box-shadow:0 0 12px #6366f1;
+  animation: wave 1s infinite ease-in-out;
+  border-radius:10px;
+}
+
+@keyframes wave{
+  0%,100%{height:10px}
+  50%{height:32px}
+}
+
+/* FLOW ROADMAP */
+.flow{
+  display:flex;
+  gap:18px;
+  justify-content:center;
+  flex-wrap:wrap;
+  position:relative;
+}
+
+.node{
+  width:220px;
+  background:#0a0f1b;
+  padding:16px;
+  border-radius:14px;
+  border:1px solid rgba(255,255,255,0.12);
+}
+
+.title{font-weight:bold;margin-bottom:6px;}
+
+/* FOOTER */
+footer{
+  text-align:center;
+  padding:20px;
+  background:#03040a;
+  border-top:1px solid rgba(99,102,241,0.25);
+}
 </style>
 </head>
+
 <body>
-<div class="container">
-  <h2>AI Voice Detector</h2>
 
-  <form id="voiceForm">
-    <label>Language</label>
-    <select name="language" required>
-      <option value="Tamil">Tamil</option>
-      <option value="English">English</option>
-      <option value="Hindi">Hindi</option>
-      <option value="Malayalam">Malayalam</option>
-      <option value="Telugu">Telugu</option>
-    </select>
+<div class="cyber-grid"></div>
 
-    <label>Upload MP3</label>
-    <input type="file" name="audio" accept=".mp3" required />
+<nav>Sentinel • AI for Fraud Detection & User Safety</nav>
 
-    <button type="submit">Detect Voice</button>
-  </form>
+<section class="hero">
+  <span class="tag">Tamil • English • Hindi • Malayalam • Telugu</span>
+  <h1>CYBER VOICE SHIELD</h1>
 
-  <div class="result" id="result" style="display:none;">
-    <strong>Classification:</strong> <span id="classification"></span><br>
-    <strong>Confidence:</strong> <span id="confidence"></span>
-    <div class="confidence-bar"><div class="confidence-fill" id="confidence-fill"></div></div>
-    <strong>Explanation:</strong> <span id="explanation"></span>
+  <p>Deepfake voices fuel scams and identity theft.  
+  Our engine inspects acoustic fingerprints to expose synthetic speech.</p>
+</section>
+
+<!-- DETECTION -->
+<section>
+<div class="card">
+
+  <h2>Investigate a Voice</h2>
+
+  <select id="lang">
+    <option>English</option>
+    <option>Tamil</option>
+    <option>Hindi</option>
+    <option>Malayalam</option>
+    <option>Telugu</option>
+  </select>
+
+  <input type="file" id="audio" accept=".mp3">
+
+  <button onclick="detect()">Detect Fraud Risk</button>
+
+  <div id="analyzeBox">
+     <p id="funText">Analyzing voice patterns...</p>
+     <div class="wave">
+       <div></div><div></div><div></div><div></div><div></div>
+     </div>
   </div>
+
+  <div id="result" style="display:none;margin-top:15px;">
+    <h3 id="label"></h3>
+
+    <p>Confidence Score</p>
+    <div class="bar"><div class="fill" id="fill"></div></div>
+
+    <p id="conf"></p>
+    <p id="reason"></p>
+  </div>
+
 </div>
+</section>
+
+<!-- FLOW -->
+<section>
+<h2>Detection Layers</h2>
+
+<div class="flow">
+
+  <div class="node">
+    <div class="title">Acoustic Scan</div>
+    <p>Robotic pitch & spectral artifacts</p>
+  </div>
+
+  <div class="node">
+    <div class="title">Temporal Check</div>
+    <p>Unnatural pauses & silence patterns</p>
+  </div>
+
+  <div class="node">
+    <div class="title">AI Embeddings</div>
+    <p>wav2vec representation consistency</p>
+  </div>
+
+  <div class="node">
+    <div class="title">Explain Engine</div>
+    <p>Structured HUMAN / AI result</p>
+  </div>
+
+</div>
+</section>
+
+<footer>
+2026 India AI Impact Buildathon
+</footer>
 
 <script>
-  const form = document.getElementById('voiceForm');
-  const resultDiv = document.getElementById('result');
-  const classificationSpan = document.getElementById('classification');
-  const confidenceSpan = document.getElementById('confidence');
-  const confidenceFill = document.getElementById('confidence-fill');
-  const explanationSpan = document.getElementById('explanation');
+async function detect(){
 
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const formData = new FormData(form);
+ let f=document.getElementById('audio').files[0];
+ if(!f){alert('select mp3');return;}
 
-    // show loading
-    classificationSpan.textContent = "Processing...";
-    confidenceSpan.textContent = "";
-    confidenceFill.style.width = "0%";
-    explanationSpan.textContent = "";
-    resultDiv.style.display = "block";
+ document.getElementById('result').style.display='none';
+ document.getElementById('analyzeBox').style.display='block';
 
-    try {
-      const res = await fetch('http://127.0.0.1:8000/api/voice-upload', {
-        method: 'POST',
-        headers: {
-          'x-api-key': 'team_codeon' // replace with your API key
-        },
-        body: formData
-      });
-      const data = await res.json();
+ let msgs=[
+  'Checking pitch stability',
+  'Hunting robotic signatures',
+  'Inspecting silence gaps',
+  'Mapping acoustic entropy'
+ ];
 
-      if(data.status === "success") {
-        classificationSpan.textContent = data.classification;
-        confidenceSpan.textContent = (data.confidenceScore * 100).toFixed(1) + "%";
-        confidenceFill.style.width = (data.confidenceScore * 100) + "%";
-        explanationSpan.textContent = data.explanation;
-      } else {
-        classificationSpan.textContent = "Error";
-        confidenceSpan.textContent = "";
-        explanationSpan.textContent = data.message;
-        confidenceFill.style.width = "0%";
-      }
+ let i=0;
+ let textInterval=setInterval(()=>{
+   document.getElementById('funText').innerText=msgs[i%msgs.length];
+   i++;
+ },700);
 
-    } catch(err) {
-      classificationSpan.textContent = "Error";
-      confidenceSpan.textContent = "";
-      explanationSpan.textContent = err;
-      confidenceFill.style.width = "0%";
-    }
-  });
+ let form=new FormData();
+ form.append('language',document.getElementById('lang').value);
+ form.append('audio',f);
+
+ let r=await fetch('http://127.0.0.1:8000/api/voice-upload',{
+   method:'POST',
+   headers:{'x-api-key':'team_codeon'},
+   body:form
+ });
+
+ let j=await r.json();
+
+ setTimeout(()=>{
+
+   clearInterval(textInterval);
+   document.getElementById('analyzeBox').style.display='none';
+   document.getElementById('result').style.display='block';
+
+   if(j.status==='success'){
+
+     document.getElementById('label').innerText=
+        'Classification: '+j.classification;
+
+     let score=(j.confidenceScore*100).toFixed(1);
+
+     document.getElementById('conf').innerText=
+        score+'% confidence';
+
+     document.getElementById('fill').style.width=score+'%';
+
+     document.getElementById('fill').style.background=
+        j.classification.includes('AI')? '#ef4444':'#22c55e';
+
+     document.getElementById('reason').innerText=j.explanation;
+
+   }else{
+     document.getElementById('label').innerText=j.message;
+   }
+
+ },2500);
+}
+
+// outline reveal
+const card=document.querySelector('.card');
+
+function reveal(){
+  const pos=card.getBoundingClientRect().top;
+  if(pos < window.innerHeight-120){
+    card.classList.add('active');
+  }
+}
+
+window.addEventListener('scroll',reveal);
+reveal();
 </script>
+
 </body>
 </html>
